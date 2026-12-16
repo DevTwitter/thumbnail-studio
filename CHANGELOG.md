@@ -3,6 +3,24 @@
 All notable changes to this project are documented here.
 This project follows [Semantic Versioning](https://semver.org/).
 
+## [2.2.0] — 2026-12-16
+
+Vercel image API.
+
+### Added
+- `GET /api?repo=<source>&format=square|wide&theme=dark|light&scale=1|2` returns the
+  rendered thumbnail as `image/png` (`1600 × 900` wide, `1080 × 1080` square by default;
+  `scale=2` doubles the output).
+- Vercel Function in `api/index.js` using `puppeteer-core` + `@sparticuz/chromium`,
+  with JSON errors (`400`/`404`/`422`/`429`/`502`), CDN caching, CORS, and `HEAD` support.
+- Clean `render=1` page mode that hides all chrome and lays the card out at natural size
+  for server-side screenshots.
+- The `@DevTwitter` badge links to `https://t.me/devtwitter`.
+
+### Changed
+- Topbar and metadata version bumped to `2.2.0`.
+- README documents the image API, parameters, and Vercel deployment setup.
+
 ## [2.1.0] — 2026-12-16
 
 Hugging Face support.

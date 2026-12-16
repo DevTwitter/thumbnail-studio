@@ -1,10 +1,11 @@
 # DevTwitter · Repo & Model Thumbnail Studio
 
-**v2.1.0** · [MIT licensed](LICENSE) · no build step · one `index.html`
+**v2.2.0** · [MIT licensed](LICENSE) · no build step · one `index.html` + Vercel image API
 
-A small, fully client-side studio that turns any GitHub repository or Hugging Face
-model/dataset into a polished, channel-branded thumbnail for the **DevTwitter**
-Telegram channel. Paste a URL, pick square or wide, dark or light, and export a 2× PNG.
+A small studio that turns any GitHub repository or Hugging Face model/dataset into a
+polished, channel-branded thumbnail for the **DevTwitter** Telegram channel. Paste a URL,
+pick square or wide, dark or light, and export a 2× PNG — or request the rendered PNG
+directly from the image API.
 
 <p>
   <img src="preview-square-dark.webp" alt="Square dark card for vercel/next.js" width="420">
@@ -36,21 +37,26 @@ Telegram channel. Paste a URL, pick square or wide, dark or light, and export a 
   grain, and a 1px gradient hairline; light theme with an off-white paper feel.
 - **Export**: 2× PNG through pinned `html-to-image@1.11.13`, after `document.fonts.ready`
   and image decoding. Download is a try/catch-guarded flow with an inline error message.
+- **Image API**: `GET /api` renders the same card with headless Chromium and returns
+  `image/png` directly (Vercel Function).
 - **Screenshot mode**: hides all chrome, centers the card, floating **Press Esc to exit**.
 - **States**: shimmer loading skeleton, invalid-URL hint, 404 "not found", and GitHub
   403 rate-limit messaging with the reset time.
 
 ## Run it
 
-There is nothing to install. Because the page fetches from `api.github.com` and loads
-fonts from Google, serve it over HTTP (not `file://`):
+The static studio has no build step. Because the page fetches from `api.github.com` and
+loads fonts from Google, serve it over HTTP (not `file://`):
 
 ```bash
 python3 -m http.server 8000
 # open http://localhost:8000
 ```
 
-Or just deploy it to GitHub Pages (below).
+To run the image API locally, install the function dependencies and use Vercel's dev
+server (`vercel dev`), or invoke `api/index.js` with `RENDER_ORIGIN` pointing at the
+static server. Deploying to Vercel installs these dependencies automatically from
+`package.json`.
 
 ## URL preloading
 
@@ -70,6 +76,35 @@ Examples:
 The address bar is kept in sync via `history.replaceState`, so any card can be shared
 as a link.
 
+
+## Image API
+
+Deployed on Vercel, the project exposes a public endpoint that returns the rendered
+thumbnail as the HTTP response:
+
+```http
+GET https://og.devtwitter.com/api?repo=DevTwitter%2Fthumbnail-studio&format=wide&theme=dark
+```
+
+The response is a `200 image/png`, for example `1600 × 900` for `format=wide`.
+
+| Query | Values | Default | Notes |
+| --- | --- | --- | --- |
+| `repo` | GitHub/HF reference | required | Same formats as the studio: `owner/name`, `huggingface.co/datasets/owner/name`, etc. |
+| `format` | `square`, `wide` | `square` | `1080 × 1080` or `1600 × 900` at `scale=1`. |
+| `theme` | `dark`, `light` | `dark` | Card theme. |
+| `scale` | `1`, `2` | `1` | `scale=2` doubles the output (`2160 × 2160` / `3200 × 1800`). |
+
+- Responses are CDN-cacheable (`s-maxage=3600`, `stale-while-revalidate=86400`) and send
+  `Access-Control-Allow-Origin: *`.
+- Errors are returned as JSON with an appropriate status: `400` invalid/missing input,
+  `404` source not found, `429` GitHub rate limit, `422` other source errors, `502`
+  rendering failure.
+- The function uses `puppeteer-core` and `@sparticuz/chromium` in `api/index.js`. It
+  loads the studio from the deployment's own origin; override with `RENDER_ORIGIN` if
+  needed (for example `RENDER_ORIGIN=http://localhost:8000` during local testing).
+- Cold starts take a few seconds; warm requests are much faster.
+
 ## Keyboard shortcuts
 
 | Key | Action |
@@ -86,13 +121,13 @@ as a link.
 
 | Metric | Value |
 | --- | --- |
-| Version | **2.1.0** (Hugging Face support) |
+| Version | **2.2.0** (Hugging Face support + image API) |
 | Release date | 2026-12-16 |
-| Source | 1 HTML file + docs; no npm, no build |
+| Source | 1 HTML file + docs + one Vercel API function; no build |
 | `index.html` | 2,215 lines · ~160 KB |
 | Formats | 1080 × 1080, 1600 × 900 |
 | Sources | GitHub repos, Hugging Face models, Hugging Face datasets |
-| Runtime deps | Google Fonts (Space Grotesk, JetBrains Mono, Vazirmatn), `html-to-image@1.11.13` (pinned CDN) |
+| Runtime deps | Google Fonts (Space Grotesk, JetBrains Mono, Vazirmatn), `html-to-image@1.11.13` (pinned CDN); API: `puppeteer-core`, `@sparticuz/chromium` |
 | Model used | **DeepSeek V4.1 Flash** (as reported by the build session) |
 | Build time | ~**8.4 h active**, spread over 2026-12-12 → 2026-12-14 (~50 h wall clock) |
 | Input tokens | **8,338,243** |
@@ -171,15 +206,19 @@ Deliver exactly one file: index.html. Keep it clean, commented, and fully self-c
 
 ```
 .
-├── index.html                 # the entire app (HTML + CSS + JS, self-contained)
+├── index.html                 # the entire studio app (HTML + CSS + JS, self-contained)
+├── api/index.js               # Vercel Function: GET /api → image/png
+├── package.json               # API runtime dependencies
+├── package-lock.json
+├── vercel.json                # function memory / max duration
 ├── dt-logo.webp               # channel logo source (also embedded in index.html)
 ├── preview-square-dark.webp   # README previews
 ├── preview-wide-light.webp
 ├── README.md
 ├── CHANGELOG.md
 ├── LICENSE                    # MIT
-├── .nojekyll                  # branch-based GitHub Pages
-└── .github/workflows/pages.yml
+├── CNAME                      # custom domain for the static deployment
+└── .nojekyll
 ```
 
 ## Notes and limits
@@ -196,6 +235,9 @@ Deliver exactly one file: index.html. Keep it clean, commented, and fully self-c
 - **Export fidelity.** PNG export waits for fonts and images, then rasterizes at 2×
   (2160 × 2160 / 3200 × 1800). If the CDN or fonts fail, the UI reports the export failure
   instead of silently producing a broken file.
+- **API limits.** The API runs a real headless Chromium process per cache miss, so it is
+  subject to Vercel function memory/time limits and cold-start latency. Successful
+  images are cached by the Vercel CDN; errors are never cached.
 
 ## License
 

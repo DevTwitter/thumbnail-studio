@@ -6,7 +6,7 @@
 <title>DevTwitter · GitHub & Hugging Face Thumbnail Generator</title>
 <meta name="description" content="Generate branded GitHub repository and Hugging Face model/dataset thumbnails for the DevTwitter Telegram channel.">
 <meta name="theme-color" content="#08090a">
-<meta name="version" content="2.1.0">
+<meta name="version" content="2.2.0">
 <meta property="og:title" content="DevTwitter · Repo & Model Thumbnail Studio">
 <meta property="og:description" content="Paste a GitHub repo or Hugging Face model/dataset link, get a branded square or 16:9 thumbnail for the DevTwitter Telegram channel.">
 <meta property="og:type" content="website">
@@ -330,6 +330,19 @@
   }
   .shot-hint kbd { background: rgba(255,255,255,.08); border-color: rgba(255,255,255,.18); color: #fff; }
   body.shot .shot-hint { opacity: 1; transform: translate(-50%, 0); cursor: default; }
+
+  /* ---- Render mode: clean natural-size card for the /api screenshot ---- */
+  body.render { background: var(--bg); overflow: hidden; }
+  body.render .topbar,
+  body.render .panel,
+  body.render .stage::before,
+  body.render .shot-hint { display: none !important; }
+  body.render .app { display: block; height: auto; }
+  body.render .workspace { display: block; min-height: 0; }
+  body.render .stage { display: block; padding: 0; overflow: hidden; background: var(--bg); cursor: default; }
+  body.render .frame { width: auto !important; height: auto !important; }
+  body.render .scaled { position: static !important; transform: none !important; transition: none !important; width: auto; height: auto; }
+  body.render .card { box-shadow: none !important; }
 
   /* ============================================================
      3. THE CARD (self-contained; exported as-is)
@@ -759,7 +772,7 @@
     <div class="topbar-meta" aria-hidden="true">
       <div class="meta-pill">live data <b>github + hf</b></div>
       <div class="meta-pill">out <b>2× PNG</b></div>
-      <div class="meta-pill">v<b>2.1.0</b></div>
+      <div class="meta-pill">v<b>2.2.0</b></div>
     </div>
   </header>
 
@@ -1118,15 +1131,17 @@ const Params = (() => {
       repo: repo.trim(),
       format: format === "wide" || format === "square" ? format : null,
       theme: theme === "light" || theme === "dark" ? theme : null,
+      render: q.get("render") === "1" || q.get("render") === "true",
     };
   }
 
   /** Keep the address bar shareable (replaceState, so no history spam). */
-  function writeQuery({ repo, format, theme }) {
+  function writeQuery({ repo, format, theme, render }) {
     const q = new URLSearchParams();
     if (repo) q.set("repo", repo);
     q.set("format", format);
     q.set("theme", theme);
+    if (render) q.set("render", "1");
     const url = `${location.pathname}?${q.toString()}`;
     try { history.replaceState(null, "", url); } catch (_) { /* file:// may refuse; harmless */ }
   }
@@ -1833,6 +1848,7 @@ const Controls = (() => {
 
   const $ = (id) => document.getElementById(id);
   let input, form, statusEl, downloadBtn, shotBtn, loadBtn;
+  let renderMode = false;
 
   function init() {
     input = $("repo-input");
@@ -1841,6 +1857,10 @@ const Controls = (() => {
     downloadBtn = $("download-btn");
     shotBtn = $("shot-btn");
     loadBtn = $("load-btn");
+
+    const q = Params.readQuery();
+    renderMode = q.render;
+    if (renderMode) document.body.classList.add("render");
 
     form.addEventListener("submit", (e) => {
       e.preventDefault();
@@ -1899,13 +1919,14 @@ const Controls = (() => {
     });
 
     // Query preload: ?repo=&format=&theme=
-    const q = Params.readQuery();
     if (q.theme) setTheme(q.theme);
     if (q.format) setFormat(q.format);
     if (q.repo) {
       const p = Params.parse(q.repo);
       if (p) { input.value = p.canonical; load(p); }
       else { showError("The ?repo= value isn’t a valid repo, model, or dataset."); }
+    } else if (renderMode) {
+      setRenderState("error", "Missing ?repo= parameter.");
     } else {
       // First impression: show something in the card rather than placeholders.
       load(CONFIG.examples[0], { silent: true });
@@ -1931,7 +1952,48 @@ const Controls = (() => {
     statusEl.appendChild(document.createTextNode(text || ""));
   }
 
+  function setRenderState(state, message) {
+    if (!renderMode) return;
+    document.body.dataset.renderState = state;
+    if (message) document.body.dataset.renderError = String(message).slice(0, 500);
+    else delete document.body.dataset.renderError;
+  }
+
+  let renderSettleSeq = 0;
+  async function settleRender() {
+    const seq = ++renderSettleSeq;
+    try {
+      const wanted = [
+        '600 64px "Space Grotesk"', '500 64px "Space Grotesk"', '400 24px "Space Grotesk"',
+        '500 20px "JetBrains Mono"', '400 20px "JetBrains Mono"',
+        '400 24px "Vazirmatn"', '300 24px "Vazirmatn"',
+      ];
+      await Promise.race([
+        Promise.all([
+          document.fonts.ready,
+          ...wanted.map((f) => document.fonts.load(f).catch(() => {})),
+        ]),
+        new Promise((r) => setTimeout(r, 10000)),
+      ]);
+    } catch (_) { /* render with whatever loaded */ }
+    const card = document.getElementById("card");
+    await Promise.all([...card.querySelectorAll("img")].map((img) => {
+      if (img.complete && img.naturalWidth > 0) {
+        return img.decode ? img.decode().catch(() => {}) : Promise.resolve();
+      }
+      return new Promise((resolve) => {
+        const done = () => resolve();
+        img.addEventListener("load", done, { once: true });
+        img.addEventListener("error", done, { once: true });
+        setTimeout(done, 10000);
+      });
+    }));
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    if (seq === renderSettleSeq) setRenderState("ready");
+  }
+
   function showError(msg) {
+    if (renderMode) setRenderState("error", msg);
     setStatus(msg, "error");
     // Keep it visible long enough to read, then back to idle hint.
     clearTimeout(showError._t);
@@ -1943,6 +2005,7 @@ const Controls = (() => {
   async function load(reference, opts = {}) {
     const parsed = typeof reference === "string" ? Params.parse(reference) : reference;
     if (!parsed) { showError("Invalid repository, model, or dataset reference."); return; }
+    if (renderMode) setRenderState("loading");
     const seq = ++loadSeq;
 
     state.repoInput = parsed.canonical;
@@ -1966,6 +2029,7 @@ const Controls = (() => {
       downloadBtn.disabled = false;
       if (!opts.silent) hint("Ready — export or tweak format/theme.");
       syncQuery();
+      if (renderMode) await settleRender();
     } catch (err) {
       if (seq !== loadSeq) return;
       Renderer.setLoading(false);
@@ -2021,6 +2085,7 @@ const Controls = (() => {
       repo: state.repo?.canonical || state.repoInput || "",
       format: state.format,
       theme: state.theme,
+      render: renderMode,
     });
   }
 
