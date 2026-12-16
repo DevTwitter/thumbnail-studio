@@ -1,7 +1,14 @@
 "use strict";
 
-const chromium = require("@sparticuz/chromium").default;
 const puppeteer = require("puppeteer-core");
+
+let chromiumPromise;
+function getChromium() {
+  if (!chromiumPromise) {
+    chromiumPromise = import("@sparticuz/chromium").then((mod) => mod.default || mod);
+  }
+  return chromiumPromise;
+}
 
 const FORMATS = {
   square: { w: 1080, h: 1080 },
@@ -88,6 +95,7 @@ module.exports = async function handler(req, res) {
   const { w, h } = FORMATS[format];
   let browser;
   try {
+    const chromium = await getChromium();
     const target = new URL("/", originFor(req));
     target.searchParams.set("repo", repo);
     target.searchParams.set("format", format);
