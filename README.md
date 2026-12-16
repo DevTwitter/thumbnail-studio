@@ -1,10 +1,10 @@
-# DevTwitter · GitHub Repo Thumbnail Studio
+# DevTwitter · Repo & Model Thumbnail Studio
 
-**v1.0.0** · [MIT licensed](LICENSE) · no build step · one `index.html`
+**v2.1.0** · [MIT licensed](LICENSE) · no build step · one `index.html`
 
-A small, fully client-side studio that turns any GitHub repository into a polished,
-channel-branded thumbnail for the **DevTwitter** Telegram channel. Paste a repo URL,
-pick square or wide, dark or light, and export a 2× PNG.
+A small, fully client-side studio that turns any GitHub repository or Hugging Face
+model/dataset into a polished, channel-branded thumbnail for the **DevTwitter**
+Telegram channel. Paste a URL, pick square or wide, dark or light, and export a 2× PNG.
 
 <p>
   <img src="preview-square-dark.webp" alt="Square dark card for vercel/next.js" width="420">
@@ -17,13 +17,20 @@ pick square or wide, dark or light, and export a 2× PNG.
 
 - **Input**: any GitHub reference — `https://github.com/a/b`, `github.com/a/b`, `a/b`,
   trailing slashes, `.git`, `/tree/...`, query strings, and `git@github.com:a/b.git`.
-- **Data**: live, unauthenticated `https://api.github.com/repos/{owner}/{repo}` fetch
-  (CORS, no token, no fallback data entry).
+  Also any Hugging Face model or dataset link — `huggingface.co/owner/model`,
+  `huggingface.co/datasets/owner/dataset`, `hf.co/...`, `hf:model/owner/name`,
+  `hf:dataset/owner/name`, or a path inside the repo.
+- **Data**: live, unauthenticated GitHub (`api.github.com/repos/{owner}/{repo}`) and
+  Hugging Face (`api/models/...` / `api/datasets/...`) fetches (CORS, no token,
+  no fallback data entry).
 - **Card**: the DevTwitter mark + `@DevTwitter` badge, owner avatar, `owner/name`,
   the repo name in huge Space Grotesk (clamped to 2 lines), description (3–4 line
-  clamp, automatic RTL + Vazirmatn for Persian/Arabic), stars / forks / open issues
-  in compact form (`1.2k`, `143.9k`, `1.5m`), language dot, 2–4 topic chips, and a
-  footer with SPDX license, relative `pushed_at`, and the short repo URL.
+  clamp, automatic RTL + Vazirmatn for Persian/Arabic), compact stats, source/task
+  dot, 2–4 topic chips, and a footer with license, relative update time, and the
+  short URL. GitHub shows stars / forks / open issues and language; Hugging Face
+  shows likes / downloads / parameters (models) or rows (datasets) and the task or
+  library. Model descriptions are composed from metadata; dataset cards are cleaned
+  and truncated. HF avatars come from the owner's Hugging Face profile.
 - **Formats**: square **1080 × 1080** and wide **1600 × 900** (16:9).
 - **Themes**: near-black showcase theme with language-tinted glows, fine grid + film
   grain, and a 1px gradient hairline; light theme with an off-white paper feel.
@@ -56,6 +63,9 @@ Examples:
 - `/?repo=vercel/next.js`
 - `/?repo=novuhq/novu&format=wide&theme=light`
 - `/?repo=https%3A%2F%2Fgithub.com%2Ftorvalds%2Flinux`
+- `/?repo=huggingface.co/google-bert/bert-base-uncased`
+- `/?repo=huggingface.co%2Fdatasets%2Frajpurkar%2Fsquad&format=wide&theme=light`
+- `/?repo=hf:model%2Fsentence-transformers%2Fall-MiniLM-L6-v2`
 
 The address bar is kept in sync via `history.replaceState`, so any card can be shared
 as a link.
@@ -76,11 +86,12 @@ as a link.
 
 | Metric | Value |
 | --- | --- |
-| Version | **1.0.0** (initial release) |
-| Release date | 2026-12-14 |
+| Version | **2.1.0** (Hugging Face support) |
+| Release date | 2026-12-16 |
 | Source | 1 HTML file + docs; no npm, no build |
-| `index.html` | 1,861 lines · ~144 KB |
+| `index.html` | 2,215 lines · ~160 KB |
 | Formats | 1080 × 1080, 1600 × 900 |
+| Sources | GitHub repos, Hugging Face models, Hugging Face datasets |
 | Runtime deps | Google Fonts (Space Grotesk, JetBrains Mono, Vazirmatn), `html-to-image@1.11.13` (pinned CDN) |
 | Model used | **DeepSeek V4.1 Flash** (as reported by the build session) |
 | Build time | ~**8.4 h active**, spread over 2026-12-12 → 2026-12-14 (~50 h wall clock) |
@@ -173,13 +184,15 @@ Deliver exactly one file: index.html. Keep it clean, commented, and fully self-c
 
 ## Notes and limits
 
-- **No token, no storage.** The GitHub API is called anonymously; responses are cached only
-  in memory for the current page session. Unauthenticated GitHub API quota is 60 requests/hour
-  per IP, and the UI explains the reset time when it is hit.
+- **No token, no storage.** The GitHub and Hugging Face APIs are called anonymously; responses
+  are cached only in memory for the current page session. Unauthenticated GitHub API quota is
+  60 requests/hour per IP, and the UI explains the reset time when it is hit. Hugging Face
+  public endpoints used here have separate, much higher limits and may rate-limit bursts.
 - **Network required.** Fonts come from Google Fonts and the export library from jsDelivr.
-  The card itself is drawn with local CSS; the avatar is fetched from GitHub.
+  The card itself is drawn with local CSS; the avatar is fetched from GitHub or Hugging Face.
 - **CORS.** The avatar is loaded with `crossorigin="anonymous"` because the PNG export needs
-  pixel access; GitHub's avatar CDN allows this.
+  pixel access; both GitHub's and Hugging Face's avatar CDNs allow this. Hugging Face exposes
+  public API endpoints with permissive CORS, so no proxy is required.
 - **Export fidelity.** PNG export waits for fonts and images, then rasterizes at 2×
   (2160 × 2160 / 3200 × 1800). If the CDN or fonts fail, the UI reports the export failure
   instead of silently producing a broken file.

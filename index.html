@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>DevTwitter · GitHub Repo Thumbnail Generator</title>
-<meta name="description" content="Generate branded GitHub repository thumbnails for the DevTwitter Telegram channel.">
+<title>DevTwitter · GitHub & Hugging Face Thumbnail Generator</title>
+<meta name="description" content="Generate branded GitHub repository and Hugging Face model/dataset thumbnails for the DevTwitter Telegram channel.">
 <meta name="theme-color" content="#08090a">
-<meta name="version" content="1.0.0">
-<meta property="og:title" content="DevTwitter · GitHub Repo Thumbnail Studio">
-<meta property="og:description" content="Paste a GitHub repo, get a branded square or 16:9 thumbnail for the DevTwitter Telegram channel.">
+<meta name="version" content="2.1.0">
+<meta property="og:title" content="DevTwitter · Repo & Model Thumbnail Studio">
+<meta property="og:description" content="Paste a GitHub repo or Hugging Face model/dataset link, get a branded square or 16:9 thumbnail for the DevTwitter Telegram channel.">
 <meta property="og:type" content="website">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -757,9 +757,9 @@
       </div>
     </div>
     <div class="topbar-meta" aria-hidden="true">
-      <div class="meta-pill">live data <b>api.github.com</b></div>
+      <div class="meta-pill">live data <b>github + hf</b></div>
       <div class="meta-pill">out <b>2× PNG</b></div>
-      <div class="meta-pill">v<b>1.0.0</b></div>
+      <div class="meta-pill">v<b>2.1.0</b></div>
     </div>
   </header>
 
@@ -768,25 +768,25 @@
     <aside class="panel" aria-label="Thumbnail settings">
       <p class="panel-kicker">Source</p>
       <h2>
-        Paste a repository
-        <span class="sub">Any GitHub link works — full URL, <em>owner/name</em>, or a path inside the repo.</span>
+        Paste a repo or model
+        <span class="sub">GitHub repos and Hugging Face models/datasets — full URL, <em>owner/name</em>, or a path inside the repo.</span>
       </h2>
 
       <form id="repo-form" novalidate>
         <label class="field" for="repo-input" style="margin-top:0">
-          <span class="field-label">Repository URL <span>github.com/owner/repo</span></span>
+          <span class="field-label">Source URL <span>github.com / huggingface.co</span></span>
           <span class="input-wrap">
             <span class="input-icon" aria-hidden="true">
               <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M6 3.5 2.5 8 6 12.5M10 3.5 13.5 8 10 12.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
             </span>
             <input id="repo-input" class="input" type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false"
-                   placeholder="vercel/next.js" aria-describedby="url-hint" />
+                   placeholder="vercel/next.js or huggingface.co/google-bert/bert-base-uncased" aria-describedby="url-hint" />
           </span>
           <span class="input-hint" id="url-hint" role="status">Paste and press Enter.</span>
         </label>
         <button class="btn btn-primary" id="load-btn" type="submit">
           <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2.5v8m0 0 3-3m-3 3-3-3M2.5 12.5h11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          Load repository
+          Load source
         </button>
       </form>
 
@@ -841,7 +841,7 @@
           <dt><kbd>/</kbd></dt><dd>Focus the URL field</dd>
         </dl>
         <p class="input-hint" style="margin-top:14px">
-          Preload with <code style="font-family:var(--font-mono);color:var(--ink-2)">?repo=owner/name&amp;format=wide&amp;theme=light</code>
+          Preload with <code style="font-family:var(--font-mono);color:var(--ink-2)">?repo=huggingface.co/owner/model&amp;format=wide&amp;theme=light</code>
         </p>
       </div>
     </aside>
@@ -871,7 +871,7 @@
                   </div>
                   <div class="wm-type">
                     <div class="wm-name">Dev<b>Twitter</b></div>
-                    <div class="wm-sub">Repository spotlight</div>
+                    <div class="wm-sub">Open-source spotlight</div>
                   </div>
                 </div>
                 <div class="handle" dir="ltr">
@@ -920,24 +920,24 @@
                 <div class="stats" id="stats">
                   <div class="stat">
                     <span class="stat-k">
-                      <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m8 1.9 1.9 3.9 4.3.6-3.1 3 .7 4.3L8 11.7l-3.8 2 .7-4.3-3.1-3 4.3-.6L8 1.9Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>
-                      Stars
+                      <span class="stat-icon" id="stat-icon-0" aria-hidden="true"></span>
+                      <span id="stat-label-0">Stars</span>
                     </span>
-                    <span class="stat-v" id="stat-stars">—</span>
+                    <span class="stat-v" id="stat-v-0">—</span>
                   </div>
                   <div class="stat">
                     <span class="stat-k">
-                      <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="4.5" cy="3.5" r="1.8" stroke="currentColor" stroke-width="1.3"/><circle cx="11.5" cy="3.5" r="1.8" stroke="currentColor" stroke-width="1.3"/><circle cx="8" cy="12.5" r="1.8" stroke="currentColor" stroke-width="1.3"/><path d="M4.5 5.3v1.2c0 1 .8 1.8 1.8 1.8h3.4c1 0 1.8-.8 1.8-1.8V5.3M8 8.3v2.4" stroke="currentColor" stroke-width="1.3"/></svg>
-                      Forks
+                      <span class="stat-icon" id="stat-icon-1" aria-hidden="true"></span>
+                      <span id="stat-label-1">Forks</span>
                     </span>
-                    <span class="stat-v" id="stat-forks">—</span>
+                    <span class="stat-v" id="stat-v-1">—</span>
                   </div>
                   <div class="stat">
                     <span class="stat-k">
-                      <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="5.8" stroke="currentColor" stroke-width="1.3"/><circle cx="8" cy="8" r="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M8 2.2v4.3M8 9.5v4.3M2.2 8h4.3M9.5 8h4.3" stroke="currentColor" stroke-width="1.3"/></svg>
-                      Open issues
+                      <span class="stat-icon" id="stat-icon-2" aria-hidden="true"></span>
+                      <span id="stat-label-2">Open issues</span>
                     </span>
-                    <span class="stat-v" id="stat-issues">—</span>
+                    <span class="stat-v" id="stat-v-2">—</span>
                   </div>
                 </div>
 
@@ -949,7 +949,7 @@
                   <span class="foot-sep" aria-hidden="true"></span>
                   <span class="foot-group updated" id="updated">Updated —</span>
                   <span class="url">
-                    <svg class="gh" width="13" height="13" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 .9a7.1 7.1 0 0 0-2.25 13.84c.36.07.49-.15.49-.34v-1.2c-1.98.43-2.4-.95-2.4-.95-.32-.82-.79-1.04-.79-1.04-.65-.44.05-.43.05-.43.72.05 1.1.74 1.1.74.64 1.1 1.68.78 2.09.6.06-.47.25-.78.45-.96-1.58-.18-3.24-.79-3.24-3.52 0-.78.28-1.41.73-1.91-.07-.18-.32-.9.07-1.88 0 0 .6-.2 1.97.73a6.8 6.8 0 0 1 3.6 0c1.36-.93 1.96-.73 1.96-.73.4.98.15 1.7.08 1.88.46.5.73 1.13.73 1.9 0 2.74-1.67 3.34-3.25 3.52.26.22.48.65.48 1.31v1.94c0 .19.13.41.5.34A7.1 7.1 0 0 0 8 .9Z"/></svg>
+                    <span id="repo-icon"><svg class="gh" width="13" height="13" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 .9a7.1 7.1 0 0 0-2.25 13.84c.36.07.49-.15.49-.34v-1.2c-1.98.43-2.4-.95-2.4-.95-.32-.82-.79-1.04-.79-1.04-.65-.44.05-.43.05-.43.72.05 1.1.74 1.1.74.64 1.1 1.68.78 2.09.6.06-.47.25-.78.45-.96-1.58-.18-3.24-.79-3.24-3.52 0-.78.28-1.41.73-1.91-.07-.18-.32-.9.07-1.88 0 0 .6-.2 1.97.73a6.8 6.8 0 0 1 3.6 0c1.36-.93 1.96-.73 1.96-.73.4.98.15 1.7.08 1.88.46.5.73 1.13.73 1.9 0 2.74-1.67 3.34-3.25 3.52.26.22.48.65.48 1.31v1.94c0 .19.13.41.5.34A7.1 7.1 0 0 0 8 .9Z"/></svg></span>
                     <span class="text" id="repo-url">github.com/owner/repo</span>
                     <span class="arrow" aria-hidden="true">↗</span>
                   </span>
@@ -977,8 +977,9 @@
    One file, no build. Modules below:
      1. CONFIG        — constants, language colours, examples
      2. Params        — URL parsing + query-param preload
-     3. GitHubAPI     — fetch + typed errors
+     3. APIs          — GitHub + Hugging Face fetch, typed errors
      4. Format        — number / time / RTL helpers
+     4b. Sources      — normalize payloads into one card model
      5. Renderer      — DOM updates
      6. Stage         — fit-to-viewport transform wrapper
      7. Controls      — form, toggles, keyboard
@@ -1015,8 +1016,10 @@ const CONFIG = {
   langFallback: "#8b8f98",
   examples: [
     "vercel/next.js",
+    "huggingface.co/google-bert/bert-base-uncased",
+    "huggingface.co/datasets/rajpurkar/squad",
     "novuhq/novu",
-    "sindresorhus/awesome",
+    "huggingface.co/sentence-transformers/all-MiniLM-L6-v2",
     "torvalds/linux",
     "rastikerdar/vazirmatn",
     "shadcn-ui/ui",
@@ -1024,18 +1027,72 @@ const CONFIG = {
 };
 
 /* --------------------------------------------------------------------------
-   2. Params — accept every reasonable shape of GitHub repo reference
+   2. Params — accept GitHub repos and Hugging Face models/datasets
    -------------------------------------------------------------------------- */
 const Params = (() => {
   const RESERVED = new Set(["orgs", "settings", "marketplace", "explore", "topics", "collections", "trending", "sponsors", "login", "join", "features", "about", "pricing", "notifications", "issues", "pulls", "search", "new", "codespaces", "mobile", "apps", "site", "security", "enterprise"]);
 
   /** Parse "https://github.com/a/b/tree/main/x?y=1" → {owner, repo, canonical}. */
+  const SEGMENT_RE = /^[A-Za-z0-9._-]+$/;
+  const HF_HOST_RE = /^(?:https?:\/\/)?(?:www\.)?(?:huggingface\.co|hf\.co)\//i;
+
+  function validPair(owner, repo) {
+    if (!owner || !repo) return false;
+    if (!SEGMENT_RE.test(owner) || !SEGMENT_RE.test(repo)) return false;
+    if (owner === "." || owner === ".." || repo === "." || repo === "..") return false;
+    return true;
+  }
+
+  /** github.com/owner/repo, git@github.com:owner/repo, owner/repo, /tree/... */
+  function githubResult(owner, repo) {
+    repo = repo.replace(/\.git$/i, "");
+    if (!validPair(owner, repo)) return null;
+    if (RESERVED.has(owner.toLowerCase())) return null;
+    return {
+      provider: "github", kind: "repo", sourceName: "GitHub",
+      owner, repo, canonical: `${owner}/${repo}`,
+    };
+  }
+
+  /** huggingface.co/owner/model, hf.co/datasets/owner/name, hf:model/... */
+  function hfResult(kind, owner, repo) {
+    repo = repo.replace(/\.git$/i, "");
+    if (!validPair(owner, repo)) return null;
+    const prefix = kind === "dataset" ? "datasets/" : "";
+    return {
+      provider: "hf", kind, sourceName: "Hugging Face",
+      owner, repo, canonical: `huggingface.co/${prefix}${owner}/${repo}`,
+    };
+  }
+
   function parse(input) {
     if (typeof input !== "string") return null;
     let s = input.trim();
     if (!s) return null;
 
-    // Accept every common clone/URL shape:
+    // Explicit provider prefixes: hf:model/owner/name, hf:dataset/owner/name
+    let m = s.match(/^hf:(?:model|models)\/([^/?#]+)\/([^/?#]+)$/i);
+    if (m) return hfResult("model", m[1], m[2]);
+    m = s.match(/^hf:(?:dataset|datasets)\/([^/?#]+)\/([^/?#]+)$/i);
+    if (m) return hfResult("dataset", m[1], m[2]);
+
+    // Hugging Face URLs (models are unprefixed; datasets live under /datasets).
+    if (HF_HOST_RE.test(s)) {
+      let path = s.replace(HF_HOST_RE, "").split(/[?#]/)[0].replace(/\/+$/, "");
+      const segs = path.split("/").filter(Boolean);
+      let kind = "model";
+      if (/^datasets?$/i.test(segs[0] || "")) { kind = "dataset"; segs.shift(); }
+      else if (/^models?$/i.test(segs[0] || "")) { segs.shift(); }
+      else if (/^spaces?$/i.test(segs[0] || "")) return null;
+      if (segs.length < 2) return null;
+      return hfResult(kind, segs[0], segs[1]);
+    }
+
+    // Explicit dataset/model path without a host: datasets/owner/name.
+    m = s.replace(/\/+$/, "").match(/^(datasets?|models?)\/([A-Za-z0-9._-]+)\/([A-Za-z0-9._-]+)$/i);
+    if (m) return hfResult(/^dataset/i.test(m[1]) ? "dataset" : "model", m[2], m[3]);
+
+    // GitHub shapes:
     //   https://github.com/a/b, git@github.com:a/b.git, ssh://git@github.com/a/b,
     //   git+https://…, github.com/a/b, a/b
     s = s.replace(/^git\+/, "");
@@ -1048,18 +1105,7 @@ const Params = (() => {
     // A URL with a path: owner/name/tree/... — only first two segments count.
     const segs = s.split("/").filter(Boolean);
     if (segs.length < 2) return null;
-
-    let owner = segs[0];
-    let repo = segs[1];
-
-    // Reject obvious non-repo paths (github.com/settings/..., /orgs/...).
-    if (RESERVED.has(owner.toLowerCase())) return null;
-
-    repo = repo.replace(/\.git$/i, "");
-    if (!/^[A-Za-z0-9._-]+$/.test(owner) || !/^[A-Za-z0-9._-]+$/.test(repo)) return null;
-    if (repo === "." || repo === "..") return null;
-
-    return { owner, repo, canonical: `${owner}/${repo}` };
+    return githubResult(segs[0], segs[1]);
   }
 
   /** Read ?repo=&format=&theme= from location.search. */
@@ -1089,19 +1135,19 @@ const Params = (() => {
 })();
 
 /* --------------------------------------------------------------------------
-   3. GitHubAPI — one endpoint, typed failures
+   3. APIs — GitHub + Hugging Face, typed failures
    -------------------------------------------------------------------------- */
+class RepoError extends Error {
+  constructor(kind, message, extra = {}) {
+    super(message);
+    this.name = "RepoError";
+    this.kind = kind;               // invalid | notfound | ratelimit | network | http
+    this.extra = extra;
+  }
+}
+
 const GitHubAPI = (() => {
   const cache = new Map(); // canonical → data, so toggles never refetch
-
-  class RepoError extends Error {
-    constructor(kind, message, extra = {}) {
-      super(message);
-      this.name = "RepoError";
-      this.kind = kind;               // invalid | notfound | ratelimit | network | http
-      this.extra = extra;
-    }
-  }
 
   async function fetchRepo(owner, repo) {
     const key = `${owner.toLowerCase()}/${repo.toLowerCase()}`;
@@ -1148,7 +1194,91 @@ const GitHubAPI = (() => {
     return data;
   }
 
-  return { fetchRepo, RepoError };
+  return { fetchRepo };
+})();
+
+const HuggingFaceAPI = (() => {
+  const cache = new Map();        // kind/owner/name → { data, avatarUrl, kind }
+  const avatarCache = new Map();  // author → Promise<string>
+
+  /** HF has no avatar field on repos; look it up from the org or user profile. */
+  function avatarFor(author) {
+    const key = author.toLowerCase();
+    if (avatarCache.has(key)) return avatarCache.get(key);
+
+    const promise = (async () => {
+      const urls = [
+        `https://huggingface.co/api/organizations/${encodeURIComponent(author)}/overview`,
+        `https://huggingface.co/api/users/${encodeURIComponent(author)}/overview`,
+      ];
+      const results = await Promise.allSettled(urls.map((url) =>
+        fetch(url, { headers: { Accept: "application/json" } })
+          .then((r) => (r.ok ? r.json() : null))
+      ));
+      for (const result of results) {
+        if (result.status === "fulfilled" && result.value?.avatarUrl) {
+          return result.value.avatarUrl;
+        }
+      }
+      return "";
+    })();
+
+    avatarCache.set(key, promise);
+    return promise;
+  }
+
+  async function fetchRepo(parsed) {
+    const key = `${parsed.kind}/${parsed.owner}/${parsed.repo}`.toLowerCase();
+    if (cache.has(key)) return cache.get(key);
+
+    const kindPath = parsed.kind === "dataset" ? "datasets" : "models";
+    const endpoint = `https://huggingface.co/api/${kindPath}/${encodeURIComponent(parsed.owner)}/${encodeURIComponent(parsed.repo)}`;
+
+    let res;
+    try {
+      res = await fetch(endpoint, { headers: { Accept: "application/json" } });
+    } catch (_) {
+      throw new RepoError("network", "Couldn’t reach Hugging Face. Check your connection and try again.");
+    }
+
+    if (res.status === 404) {
+      const what = parsed.kind === "dataset" ? "Dataset" : "Model";
+      throw new RepoError("notfound", `${what} not found on Hugging Face. Check the owner and name — it may be private or renamed.`);
+    }
+    if (res.status === 401 || res.status === 403) {
+      throw new RepoError("http", "Hugging Face refused the request. The resource may be gated or private.");
+    }
+    if (res.status === 429) {
+      throw new RepoError("ratelimit", "Hugging Face rate limit reached. Try again in a moment.");
+    }
+    if (!res.ok) {
+      throw new RepoError("http", `Hugging Face returned ${res.status}. Please try again.`);
+    }
+
+    let data;
+    try { data = await res.json(); }
+    catch (_) { throw new RepoError("http", "Hugging Face sent an unreadable response. Try again."); }
+
+    if (!data || typeof data !== "object" || !data.id) {
+      throw new RepoError("http", "That doesn’t look like a Hugging Face model or dataset. Try another URL.");
+    }
+
+    const avatarUrl = await avatarFor(data.author || parsed.owner).catch(() => "");
+    const raw = { data, avatarUrl, kind: parsed.kind };
+    cache.set(key, raw);
+    return raw;
+  }
+
+  return { fetchRepo };
+})();
+
+const RepoAPI = (() => {
+  function fetchRepo(parsed) {
+    return parsed.provider === "hf"
+      ? HuggingFaceAPI.fetchRepo(parsed)
+      : GitHubAPI.fetchRepo(parsed.owner, parsed.repo);
+  }
+  return { fetchRepo };
 })();
 
 /* --------------------------------------------------------------------------
@@ -1229,32 +1359,259 @@ const Format = (() => {
 })();
 
 /* --------------------------------------------------------------------------
+   4b. Sources — normalize GitHub / Hugging Face payloads into one card model
+   -------------------------------------------------------------------------- */
+const Sources = (() => {
+  const HF_NOISE = new Set([
+    "region", "endpoints_compatible", "autotrain_compatible", "text-embeddings-inference",
+    "custom_code", "security", "gated", "transformers", "pytorch", "tensorflow", "tf",
+    "jax", "rust", "onnx", "safetensors", "coreml", "arxiv",
+  ]);
+  const HF_ALLOWED = /^(task_categories|task_ids|modality|format|size_categories|library|language):/i;
+
+  function titleCase(value) {
+    return String(value || "")
+      .split(/[-_\s]+/)
+      .filter(Boolean)
+      .map((word) => word[0].toUpperCase() + word.slice(1))
+      .join(" ");
+  }
+
+  function hashColor(value) {
+    let hash = 0;
+    for (const char of String(value || "hf")) {
+      hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
+    }
+    return `hsl(${hash % 360} 72% 56%)`;
+  }
+
+  function decodeEntities(value) {
+    return String(value)
+      .replace(/&nbsp;/gi, " ")
+      .replace(/&amp;/gi, "&")
+      .replace(/&lt;/gi, "<")
+      .replace(/&gt;/gi, ">")
+      .replace(/&quot;/gi, '"')
+      .replace(/&#39;|&apos;/gi, "'");
+  }
+
+  function cleanText(value) {
+    let text = String(value || "")
+      .replace(/<script[\s\S]*?<\/script>/gi, " ")
+      .replace(/<style[\s\S]*?<\/style>/gi, " ")
+      .replace(/<[^>]+>/g, " ");
+    text = decodeEntities(text).replace(/\s+/g, " ").trim();
+    const cut = text.indexOf("See the full description on the dataset page:");
+    if (cut !== -1) text = text.slice(0, cut).trim();
+    if (text.length > 280) {
+      const slice = text.slice(0, 280);
+      const lastSpace = slice.lastIndexOf(" ");
+      text = (lastSpace > 170 ? slice.slice(0, lastSpace) : slice).replace(/[,;:.\-–—\s]+$/, "") + "…";
+    }
+    return text;
+  }
+
+  function modelDescription(data, owner) {
+    const task = titleCase(data.pipeline_tag || "machine learning");
+    const library = data.library_name;
+    const datasets = (data.cardData?.datasets || []).filter(Boolean).slice(0, 2);
+    let text = `${task} model by ${owner}`;
+    if (library) text += `, built with ${library}`;
+    if (datasets.length) text += `, trained on ${datasets.join(" and ")}`;
+    return `${text}.`;
+  }
+
+  function hfFlag(data, kind) {
+    const tags = Array.isArray(data.tags) ? data.tags : [];
+    let label;
+    if (kind === "dataset") {
+      const tag = tags.find((tag) => /^task_categories:/i.test(tag))
+        || tags.find((tag) => /^task_ids:/i.test(tag))
+        || tags.find((tag) => /^modality:/i.test(tag))
+        || tags.find((tag) => /^library:/i.test(tag));
+      label = tag ? tag.slice(tag.indexOf(":") + 1) : "dataset";
+    } else {
+      label = data.pipeline_tag || data.library_name || "model";
+    }
+    return { label: titleCase(label), color: hashColor(label) };
+  }
+
+  function hfTopics(data, kind) {
+    const tags = Array.isArray(data.tags) ? data.tags : [];
+    const seen = new Set();
+    const out = [];
+    const add = (value) => {
+      value = String(value || "").trim();
+      const key = value.toLowerCase();
+      if (!value || seen.has(key) || out.length >= 4) return;
+      seen.add(key);
+      out.push(value);
+    };
+
+    if (kind === "model") {
+      if (data.pipeline_tag) add(data.pipeline_tag);
+      if (data.library_name) add(data.library_name);
+    }
+    for (const tag of tags) {
+      if (out.length >= 4) break;
+      if (tag.includes(":") || HF_NOISE.has(tag.toLowerCase())) continue;
+      add(tag);
+    }
+    for (const tag of tags) {
+      if (out.length >= 4) break;
+      if (HF_ALLOWED.test(tag)) add(tag.slice(tag.indexOf(":") + 1));
+    }
+    return out;
+  }
+
+  function datasetRows(data) {
+    const info = data.cardData?.dataset_info;
+    const groups = Array.isArray(info) ? info : (info ? [info] : []);
+    let total = 0;
+    for (const group of groups) {
+      for (const split of (group?.splits || [])) {
+        total += Number(split.num_examples) || 0;
+      }
+    }
+    return total;
+  }
+
+  function hfStats(data, kind) {
+    const tags = Array.isArray(data.tags) ? data.tags : [];
+    let third;
+    if (kind === "dataset") {
+      const rows = datasetRows(data);
+      const sizeTag = tags.find((tag) => /^size_categories:/i.test(tag));
+      const size = (data.cardData?.size_categories || [])[0] || (sizeTag ? sizeTag.slice(sizeTag.indexOf(":") + 1) : "");
+      third = rows
+        ? { key: "rows", label: "Rows", value: Format.compact(rows) }
+        : { key: "size", label: "Size", value: size || "—" };
+    } else {
+      const params = data.safetensors?.total
+        || Object.values(data.safetensors?.parameters || {}).reduce((sum, n) => sum + (Number(n) || 0), 0);
+      third = params
+        ? { key: "cube", label: "Parameters", value: Format.compact(params) }
+        : { key: "clock", label: "Created", value: Format.relative(data.createdAt) };
+    }
+    return [
+      { key: "like", label: "Likes", value: Format.compact(data.likes) },
+      { key: "download", label: "Downloads", value: Format.compact(data.downloads) },
+      third,
+    ];
+  }
+
+  function hfLicense(data) {
+    const tags = Array.isArray(data.tags) ? data.tags : [];
+    let license = data.cardData?.license;
+    if (Array.isArray(license)) license = license[0];
+    if (!license) {
+      const tag = tags.find((tag) => /^license:/i.test(tag));
+      license = tag ? tag.slice(tag.indexOf(":") + 1) : "";
+    }
+    return license || "No license";
+  }
+
+  function fromGitHub(data) {
+    const fullName = data.full_name;
+    const owner = data.owner?.login || fullName.split("/")[0];
+    const name = data.name || fullName.split("/").slice(1).join("/");
+    const language = data.language || null;
+    return {
+      provider: "github", kind: "repo", sourceName: "GitHub",
+      fullName, owner, name,
+      avatarUrl: data.owner?.avatar_url || "",
+      description: (data.description || "").trim(),
+      flag: language ? { label: language, color: CONFIG.langColors[language] || CONFIG.langFallback } : null,
+      topics: Array.isArray(data.topics) ? data.topics : [],
+      stats: [
+        { key: "star", label: "Stars", value: Format.compact(data.stargazers_count) },
+        { key: "fork", label: "Forks", value: Format.compact(data.forks_count) },
+        { key: "issue", label: "Open issues", value: Format.compact(data.open_issues_count) },
+      ],
+      license: (data.license?.spdx_id && data.license.spdx_id !== "NOASSERTION") ? data.license.spdx_id : "No license",
+      updatedAt: data.pushed_at,
+      urlText: `github.com/${fullName}`,
+      pageUrl: data.html_url,
+      canonical: fullName,
+      archived: !!data.archived,
+    };
+  }
+
+  function fromHuggingFace(raw, parsed) {
+    const data = raw.data || {};
+    const kind = raw.kind || parsed.kind;
+    const isDataset = kind === "dataset";
+    const fullName = data.id || `${parsed.owner}/${parsed.repo}`;
+    const parts = fullName.split("/");
+    const owner = data.author || parts[0] || parsed.owner;
+    const name = parts.slice(1).join("/") || parsed.repo;
+    const prefix = isDataset ? "datasets/" : "";
+    return {
+      provider: "hf", kind, sourceName: "Hugging Face",
+      fullName, owner, name,
+      avatarUrl: raw.avatarUrl || "",
+      description: isDataset ? cleanText(data.description) : modelDescription(data, owner),
+      flag: hfFlag(data, kind),
+      topics: hfTopics(data, kind),
+      stats: hfStats(data, kind),
+      license: hfLicense(data),
+      updatedAt: data.lastModified,
+      urlText: `huggingface.co/${prefix}${fullName}`,
+      pageUrl: `https://huggingface.co/${prefix}${fullName}`,
+      canonical: parsed.canonical,
+      archived: false,
+    };
+  }
+
+  function toModel(parsed, raw) {
+    return parsed.provider === "hf" ? fromHuggingFace(raw, parsed) : fromGitHub(raw);
+  }
+
+  return { toModel };
+})();
+
+/* --------------------------------------------------------------------------
    5. Renderer — writes one repo object into the card DOM
    -------------------------------------------------------------------------- */
 const Renderer = (() => {
   const $ = (id) => document.getElementById(id);
   const els = {};
 
+  const GH_ICON = '<svg class="gh" width="13" height="13" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 .9a7.1 7.1 0 0 0-2.25 13.84c.36.07.49-.15.49-.34v-1.2c-1.98.43-2.4-.95-2.4-.95-.32-.82-.79-1.04-.79-1.04-.65-.44.05-.43.05-.43.72.05 1.1.74 1.1.74.64 1.1 1.68.78 2.09.6.06-.47.25-.78.45-.96-1.58-.18-3.24-.79-3.24-3.52 0-.78.28-1.41.73-1.91-.07-.18-.32-.9.07-1.88 0 0 .6-.2 1.97.73a6.8 6.8 0 0 1 3.6 0c1.36-.93 1.96-.73 1.96-.73.4.98.15 1.7.08 1.88.46.5.73 1.13.73 1.9 0 2.74-1.67 3.34-3.25 3.52.26.22.48.65.48 1.31v1.94c0 .19.13.41.5.34A7.1 7.1 0 0 0 8 .9Z"/></svg>';
+  const HF_ICON = '<svg class="gh" width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.3"/><circle cx="5.8" cy="6.6" r=".9" fill="currentColor"/><circle cx="10.2" cy="6.6" r=".9" fill="currentColor"/><path d="M5.3 9.3c.7 1 1.6 1.5 2.7 1.5s2-.5 2.7-1.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>';
+
+  const ICONS = {
+    star: '<path d="m8 1.9 1.9 3.9 4.3.6-3.1 3 .7 4.3L8 11.7l-3.8 2 .7-4.3-3.1-3 4.3-.6L8 1.9Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/>',
+    fork: '<circle cx="4.5" cy="3.5" r="1.8" stroke="currentColor" stroke-width="1.3"/><circle cx="11.5" cy="3.5" r="1.8" stroke="currentColor" stroke-width="1.3"/><circle cx="8" cy="12.5" r="1.8" stroke="currentColor" stroke-width="1.3"/><path d="M4.5 5.3v1.2c0 1 .8 1.8 1.8 1.8h3.4c1 0 1.8-.8 1.8-1.8V5.3M8 8.3v2.4" stroke="currentColor" stroke-width="1.3"/>',
+    issue: '<circle cx="8" cy="8" r="5.8" stroke="currentColor" stroke-width="1.3"/><circle cx="8" cy="8" r="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M8 2.2v4.3M8 9.5v4.3M2.2 8h4.3M9.5 8h4.3" stroke="currentColor" stroke-width="1.3"/>',
+    like: '<path d="M8 13.1S2.7 9.9 2.7 6.2a2.8 2.8 0 0 1 5.3-1.3A2.8 2.8 0 0 1 13.3 6.2c0 3.7-5.3 6.9-5.3 6.9Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/>',
+    download: '<path d="M8 2.5v7m0 0 2.8-2.8M8 9.5 5.2 6.7M3 11.7v1a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-1" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>',
+    rows: '<rect x="2.5" y="3" width="11" height="10" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M2.5 6.5h11M2.5 9.5h11M6.5 3v10" stroke="currentColor" stroke-width="1.1"/>',
+    cube: '<path d="M8 1.8 13.5 4.6v6.8L8 14.2 2.5 11.4V4.6L8 1.8Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><path d="M2.5 4.6 8 7.4l5.5-2.8M8 7.4v6.8" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/>',
+    clock: '<circle cx="8" cy="8" r="5.8" stroke="currentColor" stroke-width="1.3"/><path d="M8 4.5V8l2.3 1.4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>',
+    size: '<path d="M6 2.5H2.5V6M10 2.5h3.5V6M6 13.5H2.5V10M10 13.5h3.5V10" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>',
+  };
+
   function bind() {
     [
       "card", "avatar", "owner-name", "repo-slug", "repo-name", "repo-desc",
-      "topics", "stat-stars", "stat-forks", "stat-issues", "license-text",
-      "updated", "repo-url", "lang-text", "lang-flag", "repo-flags", "owner-line",
+      "topics", "license-text", "updated", "repo-url", "repo-icon", "lang-text",
+      "lang-flag", "repo-flags", "owner-line",
+      "stat-v-0", "stat-v-1", "stat-v-2",
+      "stat-label-0", "stat-label-1", "stat-label-2",
+      "stat-icon-0", "stat-icon-1", "stat-icon-2",
     ].forEach((id) => { els[id] = $(id); });
   }
 
   function setLoading(on) {
     els.card.classList.toggle("is-loading", !!on);
     if (on) {
-      // Neutral language tint while we don't know the colour yet.
       setLangColor(CONFIG.langFallback);
     }
   }
 
   function setLangColor(hex) {
     const value = hex || CONFIG.langFallback;
-    // The card owns its own tint; the stage mirrors it so the workspace glow
-    // matches the language of the repo being previewed.
     els.card.style.setProperty("--lang", value);
     document.body.style.setProperty("--lang", value);
   }
@@ -1269,11 +1626,9 @@ const Renderer = (() => {
       ghost.className = "chip";
       ghost.style.visibility = "hidden";
       ghost.textContent = "#no-topics";
-      host.appendChild(ghost);           // preserve vertical rhythm
+      host.appendChild(ghost);
       return;
     }
-    // Spec: 2–4 chips. If there are more, the last chip becomes a "+N" counter
-    // so the row never grows past four.
     const MAX = 4;
     const overflow = list.length > MAX;
     const shown = overflow ? list.slice(0, MAX - 1) : list.slice(0, MAX);
@@ -1298,17 +1653,17 @@ const Renderer = (() => {
 
   function setAvatar(src, alt) {
     const img = els.avatar;
-    if (!src) { img.removeAttribute("src"); return; }
     img.alt = alt ? `${alt} avatar` : "";
+    if (!src) { img.removeAttribute("src"); return; }
     img.src = src;
   }
 
-  function render(repo) {
-    const fullName = repo.full_name || `${repo.owner?.login || "owner"}/${repo.name || "repo"}`;
-    const [owner, ...rest] = fullName.split("/");
-    const name = rest.join("/") || repo.name || "repo";
+  function render(model) {
+    const fullName = model.fullName;
+    const owner = model.owner;
+    const name = model.name || "repo";
 
-    setAvatar(repo.owner?.avatar_url, owner);
+    setAvatar(model.avatarUrl, owner);
 
     els["owner-name"].textContent = owner;
     els["repo-slug"].textContent = name;
@@ -1322,7 +1677,7 @@ const Renderer = (() => {
     });
 
     // Description + RTL
-    const desc = (repo.description || "").trim();
+    const desc = (model.description || "").trim();
     const descEl = els["repo-desc"];
     descEl.classList.remove("rtl", "placeholder");
     if (desc) {
@@ -1339,45 +1694,42 @@ const Renderer = (() => {
       descEl.removeAttribute("dir");
     }
 
-    // Language + dot colour
-    const lang = repo.language || null;
-    const hex = lang ? (CONFIG.langColors[lang] || CONFIG.langFallback) : CONFIG.langFallback;
-    setLangColor(hex);
-    els["lang-text"].textContent = lang || "No language";
-    els["lang-flag"].style.display = lang ? "" : "none";
+    // Source flag (language on GitHub, task/library on Hugging Face)
+    const flag = model.flag;
+    setLangColor(flag ? flag.color : CONFIG.langFallback);
+    els["lang-text"].textContent = flag ? flag.label : "No language";
+    els["lang-flag"].style.display = flag ? "" : "none";
 
     // Stats
-    els["stat-stars"].textContent = Format.compact(repo.stargazers_count);
-    els["stat-forks"].textContent = Format.compact(repo.forks_count);
-    els["stat-issues"].textContent = Format.compact(repo.open_issues_count);
+    (model.stats || []).slice(0, 3).forEach((stat, i) => {
+      els[`stat-label-${i}`].textContent = stat.label;
+      els[`stat-v-${i}`].textContent = stat.value;
+      els[`stat-icon-${i}`].innerHTML = `<svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">${ICONS[stat.key] || ICONS.star}</svg>`;
+    });
 
-    // Flag row carries language + an archived notice. Stars are already the
-    // headline number below, so they are never repeated here.
+    // Flag row carries the source flag + an archived notice.
     const flags = els["repo-flags"];
     const old = flags.querySelector(".flag.archived");
     if (old) old.remove();
-    if (repo.archived) {
+    if (model.archived) {
       const a = document.createElement("span");
       a.className = "flag archived";
       a.innerHTML = '<span class="dot"></span><span>Archived</span>';
       flags.appendChild(a);
     }
 
-    // Topics
-    renderTopics(repo.topics);
+    renderTopics(model.topics);
 
-    // License
-    const spdx = repo.license?.spdx_id;
-    els["license-text"].textContent = spdx && spdx !== "NOASSERTION" ? spdx : "No license";
+    els["license-text"].textContent = model.license || "No license";
 
-    // Updated — "unknown" reads better than a bogus relative date.
-    const rel = Format.relative(repo.pushed_at);
+    const rel = Format.relative(model.updatedAt);
     els["updated"].innerHTML = rel === "unknown"
       ? "Update date <b>unknown</b>"
       : `Updated <b>${escapeHtml(rel)}</b>`;
 
-    // URL
-    els["repo-url"].textContent = `github.com/${fullName}`;
+    els["repo-url"].textContent = model.urlText;
+    els["repo-icon"].innerHTML = model.provider === "hf" ? HF_ICON : GH_ICON;
+    els.card.dataset.provider = model.provider;
     els.card.setAttribute("aria-label", `${fullName} thumbnail preview`);
     els["repo-name"].setAttribute("title", fullName);
   }
@@ -1493,16 +1845,16 @@ const Controls = (() => {
     form.addEventListener("submit", (e) => {
       e.preventDefault();
       const parsed = Params.parse(input.value);
-      if (!parsed) { showError("That URL doesn’t look like a GitHub repo. Try owner/name or github.com/owner/name."); markInvalid(true); return; }
+      if (!parsed) { showError("That URL doesn’t look like a GitHub repo or Hugging Face model/dataset."); markInvalid(true); return; }
       markInvalid(false);
-      load(parsed.canonical);
+      load(parsed);
     });
 
     input.addEventListener("input", () => {
       markInvalid(false);
       const p = Params.parse(input.value);
-      if (p) { hint(`Ready: ${p.owner}/${p.repo}`, "ok"); }
-      else if (input.value.trim()) { hint("Hmm — that doesn’t parse as github.com/owner/repo.", "err"); }
+      if (p) { hint(`Ready: ${p.provider === "hf" ? p.sourceName + " " + p.kind + " " : ""}${p.owner}/${p.repo}`, "ok"); }
+      else if (input.value.trim()) { hint("Hmm — use github.com/owner/repo or huggingface.co/owner/model.", "err"); }
       else { hint("Paste and press Enter."); }
       if (state.repo) syncQuery();
     });
@@ -1552,8 +1904,8 @@ const Controls = (() => {
     if (q.format) setFormat(q.format);
     if (q.repo) {
       const p = Params.parse(q.repo);
-      if (p) { input.value = p.canonical; load(p.canonical); }
-      else { showError("The ?repo= value isn’t a valid owner/name."); }
+      if (p) { input.value = p.canonical; load(p); }
+      else { showError("The ?repo= value isn’t a valid repo, model, or dataset."); }
     } else {
       // First impression: show something in the card rather than placeholders.
       load(CONFIG.examples[0], { silent: true });
@@ -1588,14 +1940,14 @@ const Controls = (() => {
 
   let loadSeq = 0; // bump per request so a slow older response can't overwrite a newer one
 
-  async function load(canonical, opts = {}) {
-    const parsed = typeof canonical === "string" ? Params.parse(canonical) : canonical;
-    if (!parsed) { showError("Invalid repository reference."); return; }
+  async function load(reference, opts = {}) {
+    const parsed = typeof reference === "string" ? Params.parse(reference) : reference;
+    if (!parsed) { showError("Invalid repository, model, or dataset reference."); return; }
     const seq = ++loadSeq;
 
     state.repoInput = parsed.canonical;
     input.value = parsed.canonical;
-    hint("Fetching from GitHub…");
+    hint(`Fetching from ${parsed.sourceName}…`);
     markInvalid(false);
     Renderer.setLoading(true);
     setStatus(`Fetching ${parsed.owner}/${parsed.repo}…`, "loading");
@@ -1603,13 +1955,14 @@ const Controls = (() => {
     loadBtn.disabled = true;
 
     try {
-      const repo = await GitHubAPI.fetchRepo(parsed.owner, parsed.repo);
+      const raw = await RepoAPI.fetchRepo(parsed);
       if (seq !== loadSeq) return; // a newer load already took over
-      state.repo = repo;
-      state.canonical = repo.full_name;
-      Renderer.render(repo);
+      const model = Sources.toModel(parsed, raw);
+      state.repo = model;
+      state.canonical = model.fullName;
+      Renderer.render(model);
       Renderer.setLoading(false);
-      setStatus(`Loaded ${repo.full_name} · ${Format.compact(repo.stargazers_count)} stars`, "ok");
+      setStatus(`Loaded ${model.fullName} · ${model.stats[0].value} ${model.stats[0].label.toLowerCase()}`, "ok");
       downloadBtn.disabled = false;
       if (!opts.silent) hint("Ready — export or tweak format/theme.");
       syncQuery();
@@ -1618,17 +1971,17 @@ const Controls = (() => {
       Renderer.setLoading(false);
       state.repo = null;
       downloadBtn.disabled = true;
-      const kind = err instanceof GitHubAPI.RepoError ? err.kind : "network";
+      const kind = err instanceof RepoError ? err.kind : "network";
       if (kind === "ratelimit") {
         showError(err.message + " Try again later — no token is used.");
       } else if (kind === "notfound") {
-        showError("404 · Repository not found. It may be private, renamed, or misspelled.");
+        showError("404 · " + (err.message || "Not found. It may be private, renamed, or misspelled."));
       } else if (kind === "network") {
-        showError(err.message || "Network error while contacting GitHub.");
+        showError(err.message || `Network error while contacting ${parsed.sourceName}.`);
       } else {
-        showError(err.message || "Something went wrong loading that repository.");
+        showError(err.message || "Something went wrong loading that source.");
       }
-      hint("Try github.com/owner/repo, or an example below.", "err");
+      hint("Try github.com/owner/repo, huggingface.co/owner/model, or an example below.", "err");
     } finally {
       if (seq === loadSeq) loadBtn.disabled = false;
     }
@@ -1665,7 +2018,7 @@ const Controls = (() => {
 
   function syncQuery() {
     Params.writeQuery({
-      repo: state.repo?.full_name || state.repoInput || "",
+      repo: state.repo?.canonical || state.repoInput || "",
       format: state.format,
       theme: state.theme,
     });
@@ -1791,7 +2144,8 @@ const Export = (() => {
 
       const format = Controls.state.format;
       const theme = Controls.state.theme;
-      const name = `${Format.slug(repo.full_name)}-${format}-${theme}-1080.png`
+      const kind = repo.provider === "hf" ? repo.kind : "repo";
+      const name = `${Format.slug(repo.fullName)}-${kind}-${format}-${theme}-1080.png`
         .replace("-1080.png", format === "wide" ? "-1600x900.png" : "-1080x1080.png");
       const a = document.createElement("a");
       a.href = dataUrl;
