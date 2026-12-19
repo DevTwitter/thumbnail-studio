@@ -1,6 +1,6 @@
 {
   "name": "devtwitter-thumbnail-studio",
-  "version": "2.2.0",
+  "version": "2.3.0",
   "private": true,
   "description": "DevTwitter thumbnail generator with a Vercel image API",
   "engines": {
@@ -9,5 +9,6 @@
   "dependencies": {
     "@sparticuz/chromium": "^158.0.1",
     "puppeteer-core": "^26.2.0"
-  }
+  },
+  "type": "module"
 }

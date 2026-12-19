@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DevTwitter · GitHub & Hugging Face Thumbnail Generator</title>
-<meta name="description" content="Generate branded GitHub repository and Hugging Face model/dataset thumbnails for the DevTwitter Telegram channel.">
+<meta name="description" content="Generate branded GitHub repository, pull request, and Hugging Face model/dataset thumbnails for the DevTwitter Telegram channel.">
 <meta name="theme-color" content="#08090a">
-<meta name="version" content="2.2.0">
+<meta name="version" content="2.3.0">
 <meta property="og:title" content="DevTwitter · Repo & Model Thumbnail Studio">
-<meta property="og:description" content="Paste a GitHub repo or Hugging Face model/dataset link, get a branded square or 16:9 thumbnail for the DevTwitter Telegram channel.">
+<meta property="og:description" content="Paste a GitHub repo, pull request, or Hugging Face model/dataset link, get a branded square or 16:9 thumbnail for the DevTwitter Telegram channel.">
 <meta property="og:type" content="website">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -686,6 +686,11 @@
   .foot-sep { width: 1px; height: calc(var(--foot-size) * 1.15); background: var(--hairline-strong); flex: none; }
   .lic { display: inline-flex; align-items: center; gap: .5em; color: var(--ink-2); }
   .lic svg { color: var(--ink-4); flex: none; }
+  .lic.diff #license-text { display: inline-flex; align-items: center; gap: .65em; }
+  .t-dark .diff-add { color: #3fb950; }
+  .t-dark .diff-del { color: #f85149; }
+  .t-light .diff-add { color: #1a7f37; }
+  .t-light .diff-del { color: #cf222e; }
   .updated { color: var(--ink-3); flex: none; }
   .updated b { color: var(--ink-2); font-weight: 500; }
   /* The URL is the only element allowed to truncate, and it needs its own
@@ -772,7 +777,7 @@
     <div class="topbar-meta" aria-hidden="true">
       <div class="meta-pill">live data <b>github + hf</b></div>
       <div class="meta-pill">out <b>2× PNG</b></div>
-      <div class="meta-pill">v<b>2.2.0</b></div>
+      <div class="meta-pill">v<b>2.3.0</b></div>
     </div>
   </header>
 
@@ -781,8 +786,8 @@
     <aside class="panel" aria-label="Thumbnail settings">
       <p class="panel-kicker">Source</p>
       <h2>
-        Paste a repo or model
-        <span class="sub">GitHub repos and Hugging Face models/datasets — full URL, <em>owner/name</em>, or a path inside the repo.</span>
+        Paste a repo, PR, or model
+        <span class="sub">GitHub repos, pull requests, and Hugging Face models/datasets — full URL, <em>owner/name</em>, or a path inside the repo.</span>
       </h2>
 
       <form id="repo-form" novalidate>
@@ -956,7 +961,7 @@
 
                 <div class="card-foot">
                   <span class="foot-group lic" id="license">
-                    <svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 1.8h5.2L13 5.6v8.6H4V1.8Z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/><path d="M9 1.8v4h4M6.2 8.4h4.6M6.2 10.9h4.6" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+                    <svg id="license-icon" width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 1.8h5.2L13 5.6v8.6H4V1.8Z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/><path d="M9 1.8v4h4M6.2 8.4h4.6M6.2 10.9h4.6" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
                     <span id="license-text">No license</span>
                   </span>
                   <span class="foot-sep" aria-hidden="true"></span>
@@ -1029,6 +1034,7 @@ const CONFIG = {
   langFallback: "#8b8f98",
   examples: [
     "vercel/next.js",
+    "anthropics/rattle/pull/27",
     "huggingface.co/google-bert/bert-base-uncased",
     "huggingface.co/datasets/rajpurkar/squad",
     "novuhq/novu",
@@ -1064,6 +1070,19 @@ const Params = (() => {
     return {
       provider: "github", kind: "repo", sourceName: "GitHub",
       owner, repo, canonical: `${owner}/${repo}`,
+    };
+  }
+
+  /** github.com/owner/repo/pull/27 → {owner, repo, number, canonical}. */
+  function pullResult(owner, repo, number) {
+    repo = repo.replace(/\.git$/i, "");
+    if (!validPair(owner, repo)) return null;
+    if (RESERVED.has(owner.toLowerCase())) return null;
+    const n = Number(number);
+    if (!Number.isSafeInteger(n) || n <= 0) return null;
+    return {
+      provider: "github", kind: "pull", sourceName: "GitHub",
+      owner, repo, number: n, canonical: `${owner}/${repo}/pull/${n}`,
     };
   }
 
@@ -1118,6 +1137,10 @@ const Params = (() => {
     // A URL with a path: owner/name/tree/... — only first two segments count.
     const segs = s.split("/").filter(Boolean);
     if (segs.length < 2) return null;
+    // owner/name/pull/27 (with or without /files, /commits, etc.)
+    if (segs.length >= 4 && /^pulls?$/i.test(segs[2]) && /^\d+$/.test(segs[3])) {
+      return pullResult(segs[0], segs[1], segs[3]);
+    }
     return githubResult(segs[0], segs[1]);
   }
 
@@ -1209,7 +1232,51 @@ const GitHubAPI = (() => {
     return data;
   }
 
-  return { fetchRepo };
+  async function fetchPull(owner, repo, number) {
+    const key = `${owner.toLowerCase()}/${repo.toLowerCase()}/pull/${number}`;
+    if (cache.has(key)) return cache.get(key);
+
+    let res;
+    try {
+      res = await fetch(`https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/pulls/${encodeURIComponent(number)}`, {
+        headers: { Accept: "application/vnd.github+json" },
+      });
+    } catch (err) {
+      throw new RepoError("network", "Couldn’t reach GitHub. Check your connection and try again.");
+    }
+
+    if (res.status === 404) {
+      throw new RepoError("notfound", "Pull request not found. Check the number — or the repo may be private.");
+    }
+
+    if (res.status === 403 || res.status === 429) {
+      const remaining = res.headers.get("x-ratelimit-remaining");
+      const reset = parseInt(res.headers.get("x-ratelimit-reset") || "0", 10);
+      if (remaining === "0" || res.status === 429) {
+        const when = reset ? Format.clockTime(new Date(reset * 1000)) : "shortly";
+        throw new RepoError("ratelimit",
+          `GitHub API rate limit reached. Unauthenticated requests resume at ${when}.`, { reset });
+      }
+      throw new RepoError("http", "GitHub refused the request (403). Try again in a moment.");
+    }
+
+    if (!res.ok) {
+      throw new RepoError("http", `GitHub returned ${res.status}. Please try again.`);
+    }
+
+    let data;
+    try { data = await res.json(); }
+    catch (_) { throw new RepoError("http", "GitHub sent an unreadable response. Try again."); }
+
+    if (!data || typeof data !== "object" || !data.number || !data.title || !data.user?.login || !data.base?.repo?.full_name) {
+      throw new RepoError("http", "That doesn’t look like a pull request. Try another URL.");
+    }
+
+    cache.set(key, data);
+    return data;
+  }
+
+  return { fetchRepo, fetchPull };
 })();
 
 const HuggingFaceAPI = (() => {
@@ -1289,9 +1356,9 @@ const HuggingFaceAPI = (() => {
 
 const RepoAPI = (() => {
   function fetchRepo(parsed) {
-    return parsed.provider === "hf"
-      ? HuggingFaceAPI.fetchRepo(parsed)
-      : GitHubAPI.fetchRepo(parsed.owner, parsed.repo);
+    if (parsed.provider === "hf") return HuggingFaceAPI.fetchRepo(parsed);
+    if (parsed.kind === "pull") return GitHubAPI.fetchPull(parsed.owner, parsed.repo, parsed.number);
+    return GitHubAPI.fetchRepo(parsed.owner, parsed.repo);
   }
   return { fetchRepo };
 })();
@@ -1552,6 +1619,57 @@ const Sources = (() => {
     };
   }
 
+  function pullState(data) {
+    if (data.merged_at || data.merged === true) return { key: "merged", label: "Merged", color: "#a371f7" };
+    if (data.draft) return { key: "draft", label: "Draft", color: "#8b949e" };
+    if (data.state === "open") return { key: "open", label: "Open", color: "#3fb950" };
+    return { key: "closed", label: "Closed", color: "#f85149" };
+  }
+
+  function fromPull(data, parsed) {
+    const fullName = data.base?.repo?.full_name || `${parsed.owner}/${parsed.repo}`;
+    const owner = data.base?.repo?.owner?.login || fullName.split("/")[0] || parsed.owner;
+    const name = data.base?.repo?.name || fullName.split("/").slice(1).join("/") || parsed.repo;
+    const author = data.user?.login || "unknown";
+    const state = pullState(data);
+    const comments = (Number(data.comments) || 0) + (Number(data.review_comments) || 0);
+    const head = data.head?.ref;
+    const base = data.base?.ref;
+    const branch = head && base && head !== base ? `${head} → ${base}` : "";
+    const fallback = `A ${state.label.toLowerCase()} pull request by @${author}${branch ? ` · ${branch}` : ""}.`;
+    const additions = Number(data.additions);
+    const deletions = Number(data.deletions);
+    const labels = (Array.isArray(data.labels) ? data.labels : [])
+      .map((label) => (typeof label === "string" ? label : label?.name))
+      .filter(Boolean);
+
+    return {
+      provider: "github", kind: "pull", sourceName: "GitHub",
+      fullName, owner, name,
+      number: data.number,
+      title: (data.title || "").trim() || `Pull request #${data.number}`,
+      author,
+      avatarUrl: data.user?.avatar_url || "",
+      description: cleanText(data.body) || fallback,
+      flag: { label: state.label, color: state.color },
+      topics: labels,
+      stats: [
+        { key: "comment", label: "Comments", value: Format.compact(comments) },
+        { key: "commit", label: "Commits", value: Format.compact(data.commits) },
+        { key: "file", label: "Files", value: Format.compact(data.changed_files) },
+      ],
+      diff: Number.isFinite(additions) || Number.isFinite(deletions)
+        ? { additions: additions || 0, deletions: deletions || 0 }
+        : null,
+      license: `${state.label} pull request`,
+      updatedAt: data.updated_at || data.created_at,
+      urlText: `github.com/${fullName}/pull/${data.number}`,
+      pageUrl: data.html_url,
+      canonical: parsed.canonical,
+      archived: false,
+    };
+  }
+
   function fromHuggingFace(raw, parsed) {
     const data = raw.data || {};
     const kind = raw.kind || parsed.kind;
@@ -1579,7 +1697,9 @@ const Sources = (() => {
   }
 
   function toModel(parsed, raw) {
-    return parsed.provider === "hf" ? fromHuggingFace(raw, parsed) : fromGitHub(raw);
+    if (parsed.provider === "hf") return fromHuggingFace(raw, parsed);
+    if (parsed.kind === "pull") return fromPull(raw, parsed);
+    return fromGitHub(raw);
   }
 
   return { toModel };
@@ -1594,11 +1714,16 @@ const Renderer = (() => {
 
   const GH_ICON = '<svg class="gh" width="13" height="13" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 .9a7.1 7.1 0 0 0-2.25 13.84c.36.07.49-.15.49-.34v-1.2c-1.98.43-2.4-.95-2.4-.95-.32-.82-.79-1.04-.79-1.04-.65-.44.05-.43.05-.43.72.05 1.1.74 1.1.74.64 1.1 1.68.78 2.09.6.06-.47.25-.78.45-.96-1.58-.18-3.24-.79-3.24-3.52 0-.78.28-1.41.73-1.91-.07-.18-.32-.9.07-1.88 0 0 .6-.2 1.97.73a6.8 6.8 0 0 1 3.6 0c1.36-.93 1.96-.73 1.96-.73.4.98.15 1.7.08 1.88.46.5.73 1.13.73 1.9 0 2.74-1.67 3.34-3.25 3.52.26.22.48.65.48 1.31v1.94c0 .19.13.41.5.34A7.1 7.1 0 0 0 8 .9Z"/></svg>';
   const HF_ICON = '<svg class="gh" width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.3"/><circle cx="5.8" cy="6.6" r=".9" fill="currentColor"/><circle cx="10.2" cy="6.6" r=".9" fill="currentColor"/><path d="M5.3 9.3c.7 1 1.6 1.5 2.7 1.5s2-.5 2.7-1.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>';
+  const DIFF_ICON = '<svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2.5 4.5h5M5 2v5M8.5 11.5h5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>';
+  let licenseIconDefault = "";
 
   const ICONS = {
     star: '<path d="m8 1.9 1.9 3.9 4.3.6-3.1 3 .7 4.3L8 11.7l-3.8 2 .7-4.3-3.1-3 4.3-.6L8 1.9Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/>',
     fork: '<circle cx="4.5" cy="3.5" r="1.8" stroke="currentColor" stroke-width="1.3"/><circle cx="11.5" cy="3.5" r="1.8" stroke="currentColor" stroke-width="1.3"/><circle cx="8" cy="12.5" r="1.8" stroke="currentColor" stroke-width="1.3"/><path d="M4.5 5.3v1.2c0 1 .8 1.8 1.8 1.8h3.4c1 0 1.8-.8 1.8-1.8V5.3M8 8.3v2.4" stroke="currentColor" stroke-width="1.3"/>',
     issue: '<circle cx="8" cy="8" r="5.8" stroke="currentColor" stroke-width="1.3"/><circle cx="8" cy="8" r="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M8 2.2v4.3M8 9.5v4.3M2.2 8h4.3M9.5 8h4.3" stroke="currentColor" stroke-width="1.3"/>',
+    comment: '<path d="M2.5 3.5h11a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1H6.5L3.5 14v-2.5h-1a1 1 0 0 1-1-1v-6a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/>',
+    commit: '<circle cx="8" cy="8" r="2.3" stroke="currentColor" stroke-width="1.3"/><path d="M1.5 8h4.2M10.3 8h4.2" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>',
+    file: '<path d="M4 1.8h5.2L13 5.6v8.6H4V1.8Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><path d="M9 1.8v4h4" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/>',
     like: '<path d="M8 13.1S2.7 9.9 2.7 6.2a2.8 2.8 0 0 1 5.3-1.3A2.8 2.8 0 0 1 13.3 6.2c0 3.7-5.3 6.9-5.3 6.9Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/>',
     download: '<path d="M8 2.5v7m0 0 2.8-2.8M8 9.5 5.2 6.7M3 11.7v1a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-1" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>',
     rows: '<rect x="2.5" y="3" width="11" height="10" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M2.5 6.5h11M2.5 9.5h11M6.5 3v10" stroke="currentColor" stroke-width="1.1"/>',
@@ -1610,12 +1735,13 @@ const Renderer = (() => {
   function bind() {
     [
       "card", "avatar", "owner-name", "repo-slug", "repo-name", "repo-desc",
-      "topics", "license-text", "updated", "repo-url", "repo-icon", "lang-text",
+      "topics", "license", "license-text", "license-icon", "updated", "repo-url", "repo-icon", "lang-text",
       "lang-flag", "repo-flags", "owner-line",
       "stat-v-0", "stat-v-1", "stat-v-2",
       "stat-label-0", "stat-label-1", "stat-label-2",
       "stat-icon-0", "stat-icon-1", "stat-icon-2",
     ].forEach((id) => { els[id] = $(id); });
+    licenseIconDefault = els["license-icon"]?.innerHTML || "";
   }
 
   function setLoading(on) {
@@ -1683,13 +1809,24 @@ const Renderer = (() => {
     els["owner-name"].textContent = owner;
     els["repo-slug"].textContent = name;
 
-    // Name: split on separators so long names break legibly, and clamp at 2 lines.
+    // Name: pull requests lead with the PR number, then the title. Repos split on
+    // separators so long names break legibly. Both clamp at 2 lines.
+    const isPull = model.kind === "pull";
     els["repo-name"].textContent = "";
-    name.split(/(?<=[-_.])/).forEach((part) => {
-      const span = document.createElement("span");
-      span.textContent = part;
-      els["repo-name"].appendChild(span);
-    });
+    if (isPull) {
+      const num = document.createElement("span");
+      num.className = "dim";
+      num.textContent = `#${model.number}`;
+      const title = document.createElement("span");
+      title.textContent = ` ${model.title || `Pull request #${model.number}`}`;
+      els["repo-name"].append(num, title);
+    } else {
+      name.split(/(?<=[-_.])/).forEach((part) => {
+        const span = document.createElement("span");
+        span.textContent = part;
+        els["repo-name"].appendChild(span);
+      });
+    }
 
     // Description + RTL
     const desc = (model.description || "").trim();
@@ -1735,7 +1872,16 @@ const Renderer = (() => {
 
     renderTopics(model.topics);
 
-    els["license-text"].textContent = model.license || "No license";
+    const licText = els["license-text"];
+    if (model.diff) {
+      els.license.classList.add("diff");
+      licText.innerHTML = `<span class="diff-add">+${escapeHtml(Format.compact(model.diff.additions))}</span> <span class="diff-del">−${escapeHtml(Format.compact(model.diff.deletions))}</span>`;
+      els["license-icon"].innerHTML = DIFF_ICON;
+    } else {
+      els.license.classList.remove("diff");
+      licText.textContent = model.license || "No license";
+      els["license-icon"].innerHTML = licenseIconDefault;
+    }
 
     const rel = Format.relative(model.updatedAt);
     els["updated"].innerHTML = rel === "unknown"
@@ -1745,8 +1891,12 @@ const Renderer = (() => {
     els["repo-url"].textContent = model.urlText;
     els["repo-icon"].innerHTML = model.provider === "hf" ? HF_ICON : GH_ICON;
     els.card.dataset.provider = model.provider;
-    els.card.setAttribute("aria-label", `${fullName} thumbnail preview`);
-    els["repo-name"].setAttribute("title", fullName);
+    els.card.setAttribute("aria-label", isPull
+      ? `${fullName} pull request #${model.number} thumbnail preview`
+      : `${fullName} thumbnail preview`);
+    els["repo-name"].setAttribute("title", isPull
+      ? `${fullName} #${model.number} ${model.title || ""}`.trim()
+      : fullName);
   }
 
   function escapeHtml(s) {
@@ -1850,6 +2000,12 @@ const Controls = (() => {
   let input, form, statusEl, downloadBtn, shotBtn, loadBtn;
   let renderMode = false;
 
+  function referenceLabel(parsed) {
+    if (parsed.provider === "hf") return `${parsed.sourceName} ${parsed.kind} ${parsed.owner}/${parsed.repo}`;
+    if (parsed.kind === "pull") return `GitHub pull request ${parsed.owner}/${parsed.repo}#${parsed.number}`;
+    return `${parsed.owner}/${parsed.repo}`;
+  }
+
   function init() {
     input = $("repo-input");
     form = $("repo-form");
@@ -1865,7 +2021,7 @@ const Controls = (() => {
     form.addEventListener("submit", (e) => {
       e.preventDefault();
       const parsed = Params.parse(input.value);
-      if (!parsed) { showError("That URL doesn’t look like a GitHub repo or Hugging Face model/dataset."); markInvalid(true); return; }
+      if (!parsed) { showError("That URL doesn’t look like a GitHub repo, pull request, or Hugging Face model/dataset."); markInvalid(true); return; }
       markInvalid(false);
       load(parsed);
     });
@@ -1873,8 +2029,8 @@ const Controls = (() => {
     input.addEventListener("input", () => {
       markInvalid(false);
       const p = Params.parse(input.value);
-      if (p) { hint(`Ready: ${p.provider === "hf" ? p.sourceName + " " + p.kind + " " : ""}${p.owner}/${p.repo}`, "ok"); }
-      else if (input.value.trim()) { hint("Hmm — use github.com/owner/repo or huggingface.co/owner/model.", "err"); }
+      if (p) { hint(`Ready: ${referenceLabel(p)}`, "ok"); }
+      else if (input.value.trim()) { hint("Hmm — use github.com/owner/repo, github.com/owner/repo/pull/27, or huggingface.co/owner/model.", "err"); }
       else { hint("Paste and press Enter."); }
       if (state.repo) syncQuery();
     });
@@ -1924,7 +2080,7 @@ const Controls = (() => {
     if (q.repo) {
       const p = Params.parse(q.repo);
       if (p) { input.value = p.canonical; load(p); }
-      else { showError("The ?repo= value isn’t a valid repo, model, or dataset."); }
+      else { showError("The ?repo= value isn’t a valid repo, pull request, model, or dataset."); }
     } else if (renderMode) {
       setRenderState("error", "Missing ?repo= parameter.");
     } else {
@@ -2004,7 +2160,7 @@ const Controls = (() => {
 
   async function load(reference, opts = {}) {
     const parsed = typeof reference === "string" ? Params.parse(reference) : reference;
-    if (!parsed) { showError("Invalid repository, model, or dataset reference."); return; }
+    if (!parsed) { showError("Invalid repository, pull request, model, or dataset reference."); return; }
     if (renderMode) setRenderState("loading");
     const seq = ++loadSeq;
 
@@ -2013,7 +2169,7 @@ const Controls = (() => {
     hint(`Fetching from ${parsed.sourceName}…`);
     markInvalid(false);
     Renderer.setLoading(true);
-    setStatus(`Fetching ${parsed.owner}/${parsed.repo}…`, "loading");
+    setStatus(`Fetching ${referenceLabel(parsed)}…`, "loading");
     downloadBtn.disabled = true;
     loadBtn.disabled = true;
 
@@ -2025,7 +2181,8 @@ const Controls = (() => {
       state.canonical = model.fullName;
       Renderer.render(model);
       Renderer.setLoading(false);
-      setStatus(`Loaded ${model.fullName} · ${model.stats[0].value} ${model.stats[0].label.toLowerCase()}`, "ok");
+      const loadedName = model.kind === "pull" ? `${model.fullName} #${model.number}` : model.fullName;
+      setStatus(`Loaded ${loadedName} · ${model.stats[0].value} ${model.stats[0].label.toLowerCase()}`, "ok");
       downloadBtn.disabled = false;
       if (!opts.silent) hint("Ready — export or tweak format/theme.");
       syncQuery();
@@ -2045,7 +2202,7 @@ const Controls = (() => {
       } else {
         showError(err.message || "Something went wrong loading that source.");
       }
-      hint("Try github.com/owner/repo, huggingface.co/owner/model, or an example below.", "err");
+      hint("Try github.com/owner/repo, a /pull/27 link, huggingface.co/owner/model, or an example below.", "err");
     } finally {
       if (seq === loadSeq) loadBtn.disabled = false;
     }
@@ -2209,8 +2366,9 @@ const Export = (() => {
 
       const format = Controls.state.format;
       const theme = Controls.state.theme;
-      const kind = repo.provider === "hf" ? repo.kind : "repo";
-      const name = `${Format.slug(repo.fullName)}-${kind}-${format}-${theme}-1080.png`
+      const kind = repo.kind || "repo";
+      const subject = repo.kind === "pull" ? `${repo.fullName}-${repo.number}` : repo.fullName;
+      const name = `${Format.slug(subject)}-${kind}-${format}-${theme}-1080.png`
         .replace("-1080.png", format === "wide" ? "-1600x900.png" : "-1080x1080.png");
       const a = document.createElement("a");
       a.href = dataUrl;

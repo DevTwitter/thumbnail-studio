@@ -1,14 +1,7 @@
 "use strict";
 
-const puppeteer = require("puppeteer-core");
-
-let chromiumPromise;
-function getChromium() {
-  if (!chromiumPromise) {
-    chromiumPromise = import("@sparticuz/chromium").then((mod) => mod.default || mod);
-  }
-  return chromiumPromise;
-}
+import puppeteer from "puppeteer-core";
+import chromium from "@sparticuz/chromium";
 
 const FORMATS = {
   square: { w: 1080, h: 1080 },
@@ -44,7 +37,7 @@ function errorStatus(message) {
   const m = String(message || "").toLowerCase();
   if (m.includes("rate limit")) return 429;
   if (m.includes("404") || m.includes("not found")) return 404;
-  if (m.includes("valid repo") || m.includes("missing ?repo")) return 400;
+  if (m.includes("valid repo") || m.includes("invalid repository") || m.includes("doesn’t look like a github repo") || m.includes("missing ?repo")) return 400;
   return 422;
 }
 
@@ -56,7 +49,7 @@ function originFor(req) {
   return `${proto}://${host}`;
 }
 
-module.exports = async function handler(req, res) {
+export default async function handler(req, res) {
   if (req.method === "OPTIONS") {
     res.statusCode = 204;
     for (const [k, v] of Object.entries(CORS)) res.setHeader(k, v);
@@ -95,7 +88,6 @@ module.exports = async function handler(req, res) {
   const { w, h } = FORMATS[format];
   let browser;
   try {
-    const chromium = await getChromium();
     const target = new URL("/", originFor(req));
     target.searchParams.set("repo", repo);
     target.searchParams.set("format", format);
@@ -124,7 +116,7 @@ module.exports = async function handler(req, res) {
     }));
 
     if (result.state !== "ready") {
-      const message = result.error || "Could not load that repository or model.";
+      const message = result.error || "Could not load that repository, pull request, or model.";
       sendJson(res, errorStatus(message), { error: message });
       return;
     }

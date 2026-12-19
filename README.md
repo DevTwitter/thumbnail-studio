@@ -1,11 +1,11 @@
 # DevTwitter · Repo & Model Thumbnail Studio
 
-**v2.2.0** · [MIT licensed](LICENSE) · no build step · one `index.html` + Vercel image API
+**v2.3.0** · [MIT licensed](LICENSE) · no build step · one `index.html` + Vercel image API
 
-A small studio that turns any GitHub repository or Hugging Face model/dataset into a
-polished, channel-branded thumbnail for the **DevTwitter** Telegram channel. Paste a URL,
-pick square or wide, dark or light, and export a 2× PNG — or request the rendered PNG
-directly from the image API.
+A small studio that turns any GitHub repository, GitHub pull request, or Hugging Face
+model/dataset into a polished, channel-branded thumbnail for the **DevTwitter** Telegram
+channel. Paste a URL, pick square or wide, dark or light, and export a 2× PNG — or request
+the rendered PNG directly from the image API.
 
 <p>
   <img src="preview-square-dark.webp" alt="Square dark card for vercel/next.js" width="420">
@@ -18,20 +18,25 @@ directly from the image API.
 
 - **Input**: any GitHub reference — `https://github.com/a/b`, `github.com/a/b`, `a/b`,
   trailing slashes, `.git`, `/tree/...`, query strings, and `git@github.com:a/b.git`.
-  Also any Hugging Face model or dataset link — `huggingface.co/owner/model`,
+  Pull request URLs and paths also work — `github.com/a/b/pull/27`, `a/b/pull/27`, and
+  links with extra path segments such as `/files` or `/commits`. Also any Hugging Face
+  model or dataset link — `huggingface.co/owner/model`,
   `huggingface.co/datasets/owner/dataset`, `hf.co/...`, `hf:model/owner/name`,
   `hf:dataset/owner/name`, or a path inside the repo.
-- **Data**: live, unauthenticated GitHub (`api.github.com/repos/{owner}/{repo}`) and
-  Hugging Face (`api/models/...` / `api/datasets/...`) fetches (CORS, no token,
-  no fallback data entry).
-- **Card**: the DevTwitter mark + `@DevTwitter` badge, owner avatar, `owner/name`,
+- **Data**: live, unauthenticated GitHub (`api.github.com/repos/{owner}/{repo}` and
+  `/pulls/{number}`) and Hugging Face (`api/models/...` / `api/datasets/...`) fetches
+  (CORS, no token, no fallback data entry).
+- **Card**: the DevTwitter mark + `@DevTwitter` badge, source avatar, `owner/name`,
   the repo name in huge Space Grotesk (clamped to 2 lines), description (3–4 line
   clamp, automatic RTL + Vazirmatn for Persian/Arabic), compact stats, source/task
-  dot, 2–4 topic chips, and a footer with license, relative update time, and the
-  short URL. GitHub shows stars / forks / open issues and language; Hugging Face
-  shows likes / downloads / parameters (models) or rows (datasets) and the task or
-  library. Model descriptions are composed from metadata; dataset cards are cleaned
-  and truncated. HF avatars come from the owner's Hugging Face profile.
+  state dot, 2–4 topic chips, and a footer with license or diff, relative update time,
+  and the short URL. GitHub repos show stars / forks / open issues, language, and the
+  SPDX license. Pull requests show the author avatar, `#number` + title, open / draft /
+  closed / merged state, labels, comments / commits / files, and green/red additions /
+  deletions in the footer. Hugging Face shows likes / downloads / parameters (models)
+  or rows (datasets), the task or library, and the license. Model descriptions are
+  composed from metadata; dataset cards are cleaned and truncated. HF avatars come
+  from the owner's Hugging Face profile.
 - **Formats**: square **1080 × 1080** and wide **1600 × 900** (16:9).
 - **Themes**: near-black showcase theme with language-tinted glows, fine grid + film
   grain, and a 1px gradient hairline; light theme with an off-white paper feel.
@@ -67,6 +72,7 @@ static server. Deploying to Vercel installs these dependencies automatically fro
 Examples:
 
 - `/?repo=vercel/next.js`
+- `/?repo=anthropics/rattle/pull/27&format=wide&theme=dark`
 - `/?repo=novuhq/novu&format=wide&theme=light`
 - `/?repo=https%3A%2F%2Fgithub.com%2Ftorvalds%2Flinux`
 - `/?repo=huggingface.co/google-bert/bert-base-uncased`
@@ -90,7 +96,7 @@ The response is a `200 image/png`, for example `1600 × 900` for `format=wide`.
 
 | Query | Values | Default | Notes |
 | --- | --- | --- | --- |
-| `repo` | GitHub/HF reference | required | Same formats as the studio: `owner/name`, `huggingface.co/datasets/owner/name`, etc. |
+| `repo` | GitHub PR/repo or HF reference | required | Same formats as the studio: `owner/name`, `owner/name/pull/27`, `huggingface.co/datasets/owner/name`, etc. |
 | `format` | `square`, `wide` | `square` | `1080 × 1080` or `1600 × 900` at `scale=1`. |
 | `theme` | `dark`, `light` | `dark` | Card theme. |
 | `scale` | `1`, `2` | `1` | `scale=2` doubles the output (`2160 × 2160` / `3200 × 1800`). |
@@ -121,12 +127,12 @@ The response is a `200 image/png`, for example `1600 × 900` for `format=wide`.
 
 | Metric | Value |
 | --- | --- |
-| Version | **2.2.0** (Hugging Face support + image API) |
+| Version | **2.3.0** (GitHub pull requests + HF + image API) |
 | Release date | 2026-12-16 |
 | Source | 1 HTML file + docs + one Vercel API function; no build |
 | `index.html` | 2,215 lines · ~160 KB |
 | Formats | 1080 × 1080, 1600 × 900 |
-| Sources | GitHub repos, Hugging Face models, Hugging Face datasets |
+| Sources | GitHub repos, GitHub pull requests, Hugging Face models, Hugging Face datasets |
 | Runtime deps | Google Fonts (Space Grotesk, JetBrains Mono, Vazirmatn), `html-to-image@1.11.13` (pinned CDN); API: `puppeteer-core`, `@sparticuz/chromium` |
 | Model used | **DeepSeek V4.1 Flash** (as reported by the build session) |
 | Build time | ~**8.4 h active**, spread over 2026-12-12 → 2026-12-14 (~50 h wall clock) |

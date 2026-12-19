@@ -3,6 +3,29 @@
 All notable changes to this project are documented here.
 This project follows [Semantic Versioning](https://semver.org/).
 
+## [2.3.0] — 2026-12-19
+
+GitHub pull request cards.
+
+### Added
+- GitHub PR references: `github.com/owner/repo/pull/27`, `owner/repo/pull/27`, and
+  `?repo=...` preload links, including links with extra path segments such as `/files`
+  or `/commits`.
+- Live unauthenticated `api.github.com/repos/{owner}/{repo}/pulls/{number}` fetching.
+- PR cards with author avatar and login, `#number` + title, Open / Draft / Closed /
+  Merged state, labels as chips, comments / commits / files stats, additions/deletions
+  in the footer, relative update time, short PR URL, and placeholder/fallback copy.
+- The image API accepts PR references and returns PNG output for them.
+
+### Changed
+- Input hint, errors, metadata, examples, and docs now cover pull requests.
+- Footer diff styling (additions green, deletions red) for PR cards.
+- Version bumped to `2.3.0`.
+
+### Fixed
+- Vercel Function converted to native ESM and Chromium binaries included with
+  `includeFiles`, fixing `ERR_REQUIRE_ESM` / `FUNCTION_INVOCATION_FAILED` deployments.
+
 ## [2.2.0] — 2026-12-16
 
 Vercel image API.
